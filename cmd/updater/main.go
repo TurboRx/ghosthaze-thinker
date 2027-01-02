@@ -40,18 +40,35 @@ var statusNames = map[string]bool{
 	"yawn": true, "nuzzle": true,
 }
 
+type secondaryEffectOutput struct {
+	Chance     int            `json:"chance"`
+	Status     string         `json:"status,omitempty"`
+	Boosts     map[string]int `json:"boosts,omitempty"`
+	SelfBoosts map[string]int `json:"selfBoosts,omitempty"`
+}
+
 type moveOutput struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Type      string `json:"type"`
-	Category  string `json:"category"`
-	BasePower int    `json:"basePower"`
-	Accuracy  int    `json:"accuracy"`
-	Priority  int    `json:"priority"`
-	IsHealing bool   `json:"isHealing"`
-	IsHazard  bool   `json:"isHazard"`
-	IsSetup   bool   `json:"isSetup"`
-	IsStatus  bool   `json:"isStatus"`
+	ID             string                 `json:"id"`
+	Name           string                 `json:"name"`
+	Type           string                 `json:"type"`
+	Category       string                 `json:"category"`
+	BasePower      int                    `json:"basePower"`
+	Accuracy       int                    `json:"accuracy"`
+	Priority       int                    `json:"priority"`
+	IsHealing      bool                   `json:"isHealing"`
+	IsHazard       bool                   `json:"isHazard"`
+	IsSetup        bool                   `json:"isSetup"`
+	IsStatus       bool                   `json:"isStatus"`
+	SelfBoosts     map[string]int         `json:"selfBoosts,omitempty"`
+	Boosts         map[string]int         `json:"boosts,omitempty"`
+	SideCondition  string                 `json:"sideCondition,omitempty"`
+	Drain          [2]int                 `json:"drain,omitempty"`
+	Recoil         [2]int                 `json:"recoil,omitempty"`
+	Status         string                 `json:"status,omitempty"`
+	VolatileStatus string                 `json:"volatileStatus,omitempty"`
+	ForceSwitch    bool                   `json:"forceSwitch,omitempty"`
+	Secondary      *secondaryEffectOutput `json:"secondary,omitempty"`
+	ClearsHazards  bool                   `json:"clearsHazards,omitempty"`
 }
 
 type pokedexOutput struct {
@@ -146,6 +163,11 @@ func updateMoves(showdownDir, destPath string) error {
 		return fmt.Errorf("no move blocks found in smogon moves.ts")
 	}
 
+	existing := make(map[string]moveOutput)
+	if oldData, err := os.ReadFile(destPath); err == nil {
+		_ = json.Unmarshal(oldData, &existing)
+	}
+
 	processed := make(map[string]moveOutput, len(matches))
 	for _, m := range matches {
 		rawID := m[2]
@@ -224,7 +246,7 @@ func updateMoves(showdownDir, destPath string) error {
 
 		isStatus := statusRegex.MatchString(block) || statusNames[cleanID]
 
-		processed[cleanID] = moveOutput{
+		entry := moveOutput{
 			ID:        cleanID,
 			Name:      name,
 			Type:      moveType,
@@ -237,6 +259,19 @@ func updateMoves(showdownDir, destPath string) error {
 			IsSetup:   isSetup,
 			IsStatus:  isStatus,
 		}
+		if prev, ok := existing[cleanID]; ok {
+			entry.SelfBoosts = prev.SelfBoosts
+			entry.Boosts = prev.Boosts
+			entry.SideCondition = prev.SideCondition
+			entry.Drain = prev.Drain
+			entry.Recoil = prev.Recoil
+			entry.Status = prev.Status
+			entry.VolatileStatus = prev.VolatileStatus
+			entry.ForceSwitch = prev.ForceSwitch
+			entry.Secondary = prev.Secondary
+			entry.ClearsHazards = prev.ClearsHazards
+		}
+		processed[cleanID] = entry
 	}
 
 	outData, err := json.Marshal(processed)
