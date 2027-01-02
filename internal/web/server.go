@@ -1509,6 +1509,17 @@ func clientIP(r *http.Request) string {
 	return r.RemoteAddr
 }
 
+// securityHeadersMiddleware sets baseline defensive HTTP response headers.
+func securityHeadersMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+		next.ServeHTTP(w, r)
+	})
+}
+
 // start launches the http listener
 func (s *Server) Start() error {
 	mux, err := s.buildMux()
@@ -1519,7 +1530,7 @@ func (s *Server) Start() error {
 	addr := net.JoinHostPort(s.host, fmt.Sprintf("%d", s.port))
 	s.httpServer = &http.Server{
 		Addr:         addr,
-		Handler:      mux,
+		Handler:      securityHeadersMiddleware(mux),
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
 	}

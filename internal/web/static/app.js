@@ -540,7 +540,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <td>${escapeHTML(b.opponent || "Unknown")}</td>
         <td style="text-align:right;">
           <div class="table-actions">
-            <a href="https://play.pokemonshowdown.com/${escapeHTML(b.room)}" target="_blank" class="btn btn-secondary btn-sm">Watch</a>
+            <a href="https://play.pokemonshowdown.com/${escapeHTML(b.room)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Watch</a>
             <button type="button" class="btn btn-secondary btn-sm btn-forfeit-battle" data-room="${escapeHTML(b.room)}">Forfeit</button>
             <button type="button" class="btn btn-danger btn-sm btn-leave-battle" data-room="${escapeHTML(b.room)}">Leave</button>
           </div>
@@ -619,7 +619,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <td>${escapeHTML(r.turns || 0)}</td>
         <td><span class="badge ${badgeClass}">${badgeText}</span></td>
         <td style="text-align:right;">
-          <a href="${escapeHTML(replayLink)}" target="_blank" class="btn btn-secondary btn-sm" title="View Showdown Replay">Replay</a>
+          <a href="${escapeHTML(replayLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="View Showdown Replay">Replay</a>
         </td>
       </tr>`;
     });
